@@ -121,13 +121,15 @@ module RlsConcern
 
   private
 
+  # サンドボックス: X-User-Id / X-Company-Id ヘッダーから取得
+  # 本番: current_user.id / current_user.company_id に置き換える
   def set_rls_context
-    return yield unless current_user  # 未認証リクエストはスキップ
+    user_id = request.headers['X-User-Id']
+    company_id = request.headers['X-Company-Id']
 
-    RlsSessionService.with_rls(
-      user_id: current_user.id,
-      company_id: current_user.company_id
-    ) { yield }
+    return yield if user_id.blank? || company_id.blank?
+
+    RlsSessionService.with_rls(user_id: user_id, company_id: company_id) { yield }
   end
 end
 ```
